@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Udyami Voice AI — Artisan Digital Storefront Bridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+      background: #06101f;
+    }
+
+    body { display: flex; flex-direction: column; }
+
+    /* ============================================================
+       CUSTOM SCROLLBAR
+    ============================================================ */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(245,158,11,0.22); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(245,158,11,0.4); }
+
+    /* ============================================================
+       APP HEADER
+    ============================================================ */
+    #app-header {
+      flex-shrink: 0;
+      height: 60px;
+      background: linear-gradient(90deg, #04091a 0%, #0b0420 50%, #04091a 100%);
+      border-bottom: 1px solid rgba(245,158,11,0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 100;
+    }
+
+    .logo-chip {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #dc2626 20%, #f59e0b 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+
+    .logo-name {
+      font-size: 18px; font-weight: 800;
+      color: #f59e0b; letter-spacing: -0.4px;
+    }
+
+    .logo-tag {
+      font-size: 9.5px; font-weight: 600;
+      color: rgba(148,163,184,0.55);
+      letter-spacing: 1.5px; text-transform: uppercase;
+    }
+
+    @keyframes dot-breath {
+      0%,100% { opacity:1; } 50% { opacity: 0.35; }
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #22c55e;
+      animation: dot-breath 2.2s ease-in-out infinite;
+    }
+
+    /* ============================================================
+       MAIN LAYOUT — TWO PANELS
+    ============================================================ */
+    #main-layout {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ============================================================
+       LEFT PANEL — ARTISAN STUDIO
+    ============================================================ */
+    #panel-left {
+      flex: 1;
+      background: #06101f;
+      overflow-y: auto;
+      padding: 22px 20px;
+      border-right: 1px solid rgba(245,158,11,0.13);
+    }
+
+    .panel-eyebrow {
+      font-size: 9px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .panel-title {
+      font-size: 16.5px; font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .panel-sub {
+      font-size: 11px; margin-top: 2px;
+      color: rgba(148,163,184,0.5);
+    }
+
+    /* Section cards on the dark panel */
+    .art-card {
+      background: #0c1a31;
+      border: 1px solid rgba(245,158,11,0.13);
+      border-radius: 13px;
+      padding: 17px 18px;
+      margin-bottom: 14px;
+    }
+
+    .art-eyebrow {
+      font-size: 9px; font-weight: 700;
+      letter-spacing: 1.8px; text-transform: uppercase;
+      color: rgba(245,158,11,0.55);
+      margin-bottom: 13px;
+    }
+
+    /* ============================================================
+       MIC BUTTON + PULSE RINGS
+    ============================================================ */
+    #mic-wrapper {
+      position: relative;
+      width: 108px; height: 108px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 4px auto 16px;
+    }
+
+    @keyframes ring-ripple {
+      0%   { transform: scale(1);   opacity: 0.72; }
+      100% { transform: scale(2.5); opacity: 0;    }
+    }
+
+    .pulse-ring {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      border: 2.5px solid rgba(220,38,38,0.7);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pulse-ring.active { animation: ring-ripple 2.1s ease-out infinite; }
+    .pulse-ring.r2.active { animation-delay: 0.7s; }
+    .pulse-ring.r3.active { animation-delay: 1.4s; }
+
+    #mic-btn {
+      position: relative; z-index: 2;
+      width: 84px; height: 84px; border-radius: 50%;
+      border: none; cursor: pointer;
+      background: linear-gradient(145deg, #ef4444, #dc2626);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 26px rgba(220,38,38,0.42);
+      transition: transform 0.12s, box-shadow 0.3s, background 0.3s;
+      outline: none;
+    }
+
+    #mic-btn:hover { box-shadow: 0 10px 32px rgba(220,38,38,0.65); transform: scale(1.04); }
+    #mic-btn:active { transform: scale(0.96); }
+    #mic-btn.rec { background: linear-gradient(145deg, #dc2626, #991b1b); box-shadow: 0 8px 32px rgba(220,38,38,0.75); }
+
+    /* ============================================================
+       STATUS ALERT
+    ============================================================ */
+    #status-alert {
+      font-size: 12.5px; font-weight: 500;
+      padding: 8px 18px; border-radius: 30px;
+      text-align: center;
+      transition: background 0.3s, border-color 0.3s, color 0.3s;
+    }
+
+    #status-alert.idle {
+      color: #94a3b8;
+      background: rgba(148,163,184,0.07);
+      border: 1px solid rgba(148,163,184,0.14);
+    }
+    #status-alert.rec {
+      color: #f87171;
+      background: rgba(239,68,68,0.09);
+      border: 1px solid rgba(239,68,68,0.3);
+    }
+    #status-alert.think {
+      color: #fbbf24;
+      background: rgba(234,179,8,0.09);
+      border: 1px solid rgba(234,179,8,0.3);
+    }
+    #status-alert.ok {
+      color: #4ade80;
+      background: rgba(34,197,94,0.09);
+      border: 1px solid rgba(34,197,94,0.3);
+    }
+
+    /* ============================================================
+       LAB TEXTAREA
+    ============================================================ */
+    #lab-ta {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(245,158,11,0.17);
+      border-radius: 9px;
+      color: #c8d8e8;
+      padding: 11px 13px;
+      font-size: 13px;
+      line-height: 1.65;
+      resize: vertical; min-height: 74px;
+      font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    #lab-ta:focus { border-color: rgba(245,158,11,0.44); background: rgba(255,255,255,0.06); }
+    #lab-ta::placeholder { color: rgba(148,163,184,0.32); font-family: 'Poppins', sans-serif; font-size: 12px; }
+
+    /* ============================================================
+       DUAL LANGUAGE CARDS
+    ============================================================ */
+    .lang-card {
+      flex: 1;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 13px 14px;
+      min-height: 94px;
+    }
+
+    .lang-label {
+      font-size: 9px; font-weight: 700;
+      letter-spacing: 1.1px; text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    .lang-content {
+      font-size: 12.5px; line-height: 1.7;
+      color: #c8d8e8; word-break: break-word;
+      min-height: 44px;
+    }
+
+    .ph { color: rgba(148,163,184,0.28); font-size: 11px; font-style: italic; }
+
+    /* ============================================================
+       FORM INPUTS
+    ============================================================ */
+    .fl { display: block; font-size: 11px; font-weight: 500; color: #94a3b8; margin-bottom: 5px; }
+
+    .fi {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(245,158,11,0.17);
+      border-radius: 8px;
+      color: #e2e8f0;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: 'Poppins', sans-serif;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .fi:focus { border-color: rgba(245,158,11,0.5); background: rgba(255,255,255,0.07); }
+    .fi::placeholder { color: rgba(148,163,184,0.28); font-size: 12px; }
+
+    /* ============================================================
+       SAVE BUTTON
+    ============================================================ */
+    #save-btn {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, #059669, #047857);
+      color: white; border: none; border-radius: 10px;
+      font-size: 14.5px; font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer; letter-spacing: 0.2px;
+      box-shadow: 0 4px 18px rgba(5,150,105,0.34);
+      transition: transform 0.14s, box-shadow 0.14s;
+    }
+
+    #save-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(5,150,105,0.5); }
+    #save-btn:active { transform: translateY(0); }
+
+    /* ============================================================
+       FORM ERROR
+    ============================================================ */
+    #form-err {
+      display: none;
+      font-size: 11.5px; color: #f87171;
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.2);
+      border-radius: 8px; padding: 9px 13px;
+      line-height: 1.55;
+    }
+
+    /* ============================================================
+       RIGHT PANEL — BUYER CATALOG
+    ============================================================ */
+    #panel-right {
+      flex: 1;
+      background: #f5efe6;
+      overflow-y: auto;
+      padding: 22px 20px;
+    }
+
+    .count-box {
+      background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+      border-radius: 10px; padding: 8px 16px; text-align: center;
+    }
+
+    /* ============================================================
+       PRODUCT GRID & CARDS
+    ============================================================ */
+    #catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .pcard {
+      background: #ffffff;
+      border-radius: 13px; overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.065);
+      border: 1px solid rgba(0,0,0,0.05);
+      display: flex; flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pcard:hover { transform: translateY(-5px); box-shadow: 0 14px 34px rgba(0,0,0,0.12); }
+
+    .card-img {
+      height: 85px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; flex-shrink: 0;
+    }
+
+    .cat-badge {
+      position: absolute; top: 9px; right: 9px;
+      background: rgba(99,102,241,0.12);
+      color: #6366f1;
+      border: 1px solid rgba(99,102,241,0.26);
+      padding: 2px 9px; border-radius: 20px;
+      font-size: 10px; font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .card-body { padding: 12px; display: flex; flex-direction: column; flex: 1; gap: 5px; }
+
+    .ctitle { font-size: 12px; font-weight: 700; color: #1e293b; line-height: 1.4; }
+    .cmaterial { font-size: 10.5px; color: #64748b; line-height: 1.5; }
+    .cmeta { font-size: 9.5px; color: #94a3b8; display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+
+    .price-pill {
+      display: inline-block;
+      background: linear-gradient(135deg, #059669, #047857);
+      color: white; padding: 3px 11px;
+      border-radius: 20px; font-size: 13.5px; font-weight: 800;
+    }
+
+    .call-btn {
+      width: 100%; padding: 9.5px;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: white; border: none; border-radius: 9px;
+      font-size: 12px; font-weight: 600;
+      font-family: 'Poppins', sans-serif; cursor: pointer;
+      box-shadow: 0 3px 12px rgba(14,165,233,0.28);
+      transition: transform 0.13s, box-shadow 0.13s;
+      margin-top: auto;
+    }
+
+    .call-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(14,165,233,0.44); }
+    .call-btn:active { transform: translateY(0); }
+
+    /* ============================================================
+       NEW-CARD ENTRY ANIMATION
+    ============================================================ */
+    @keyframes slide-down {
+      from { transform: translateY(-22px) scale(0.97); opacity: 0; }
+      to   { transform: translateY(0) scale(1);        opacity: 1; }
+    }
+    .card-new { animation: slide-down 0.46s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+
+    /* ============================================================
+       TOAST
+    ============================================================ */
+    @keyframes toast-up {
+      from { transform: translate(-50%, 16px); opacity: 0; }
+      to   { transform: translate(-50%, 0);    opacity: 1; }
+    }
+
+    #toast {
+      position: fixed; bottom: 26px; left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #059669, #047857);
+      color: white; padding: 12px 26px; border-radius: 30px;
+      font-size: 13px; font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+      box-shadow: 0 8px 28px rgba(5,150,105,0.42);
+      z-index: 9999; white-space: nowrap;
+      animation: toast-up 0.38s ease-out forwards;
+    }
+
+    /* ============================================================
+       NEW LISTING BANNER (right panel top alert)
+    ============================================================ */
+    @keyframes banner-in {
+      from { max-height: 0; opacity: 0; margin-bottom: 0; }
+      to   { max-height: 56px; opacity: 1; margin-bottom: 14px; }
+    }
+    #new-banner {
+      display: none;
+      background: linear-gradient(90deg,rgba(5,150,105,0.12),rgba(5,150,105,0.06));
+      border: 1px solid rgba(5,150,105,0.28);
+      border-radius: 10px; padding: 10px 16px;
+      font-size: 12.5px; font-weight: 600; color: #059669;
+      margin-bottom: 14px;
+      animation: banner-in 0.4s ease-out forwards;
+      overflow: hidden;
+    }
+
+    /* ============================================================
+       MOBILE RESPONSIVE
+    ============================================================ */
+    @media (max-width: 800px) {
+      html, body { height: auto; overflow: auto; }
+      #main-layout { flex-direction: column; overflow: visible; }
+      #panel-left, #panel-right { flex: none; overflow-y: visible; }
+      #catalog-grid { grid-template-columns: 1fr; }
+      #app-header .lang-tag { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ================================================================
+     APP HEADER
+================================================================ -->
+<header id="app-header">
+  <div style="display:flex;align-items:center;gap:11px;">
+    <div class="logo-chip">🎙️</div>
+    <div>
+      <div class="logo-name">Udyami Voice AI</div>
+      <div class="logo-tag">Artisan Digital Storefront Bridge</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;">
+    <div style="display:flex;align-items:center;gap:7px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.16);border-radius:20px;padding:6px 14px;">
+      <div class="live-dot"></div>
+      <span style="color:#94a3b8;font-size:11.5px;font-weight:500;">System Online</span>
+    </div>
+    <span class="lang-tag" style="color:#64748b;font-size:11.5px;">🇮🇳 Hindi → English AI</span>
+  </div>
+</header>
+
+<!-- ================================================================
+     MAIN TWO-PANEL LAYOUT
+================================================================ -->
+<div id="main-layout">
+
+  <!-- ==============================================================
+       LEFT PANEL — ARTISAN STUDIO
+  ============================================================== -->
+  <div id="panel-left">
+
+    <!-- Header -->
+    <div style="margin-bottom:16px;">
+      <div class="panel-eyebrow" style="color:rgba(245,158,11,0.45);">Private Production Suite</div>
+      <div class="panel-title">🎙️ Artisan Studio</div>
+      <div class="panel-sub">Record your voice or type to list your handmade products instantly</div>
+    </div>
+
+    <!-- === VOICE INPUT CARD === -->
+    <div class="art-card">
+      <div class="art-eyebrow">Voice Input</div>
+
+      <!-- Mic Button + Rings -->
+      <div style="display:flex;flex-direction:column;align-items:center;padding:6px 0 14px;">
+        <div id="mic-wrapper">
+          <div class="pulse-ring r1" id="ring1"></div>
+          <div class="pulse-ring r2" id="ring2"></div>
+          <div class="pulse-ring r3" id="ring3"></div>
+          <button id="mic-btn" onclick="handleMicClick()" title="Click to start / stop voice simulation">
+            <svg id="mic-icon" width="34" height="34" viewBox="0 0 24 24" fill="white">
+              <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+              <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V20h2v-2.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+            </svg>
+          </button>
+        </div>
+        <div id="status-alert" class="idle">🎙️ Tap the mic to start voice simulation</div>
+      </div>
+
+      <!-- Lab Demo Input -->
+      <div>
+        <div style="font-size:10.5px;font-weight:600;color:#64748b;margin-bottom:7px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+          <span>🖥️</span>
+          <span style="color:#7e9ab8;">College Lab Demo Input</span>
+          <span style="color:rgba(148,163,184,0.35);font-weight:400;font-size:9.5px;">— paste regional text or leave empty for the built-in default</span>
+        </div>
+        <textarea
+          id="lab-ta"
+          placeholder="मेरे पास पांच नीली सूती साड़ियाँ हैं हाथ की कढ़ाई वाली, प्रत्येक पंद्रह सौ रुपये में बेच रही हूँ"
+          rows="3"
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- === DUAL LANGUAGE VALIDATION CARD === -->
+    <div class="art-card">
+      <div class="art-eyebrow">Dual-Language Validation Stream</div>
+      <div style="display:flex;gap:11px;">
+
+        <!-- Hindi / Regional -->
+        <div class="lang-card">
+          <div class="lang-label" style="color:rgba(239,68,68,0.72);">🇮🇳 Regional Input</div>
+          <div
+            class="lang-content"
+            id="hindi-out"
+            style="font-family:'Noto Sans Devanagari','Poppins',sans-serif;"
+          ><span class="ph" style="font-family:'Poppins',sans-serif;">Awaiting voice input...</span></div>
+        </div>
+
+        <!-- English Translation -->
+        <div class="lang-card">
+          <div class="lang-label" style="color:rgba(34,197,94,0.72);">🤖 AI Translation</div>
+          <div class="lang-content" id="eng-out"><span class="ph">Translation will stream here...</span></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- === EDIT & APPROVE FORM === -->
+    <div class="art-card">
+      <div class="art-eyebrow">Edit &amp; Approve Listing</div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+
+        <div>
+          <label class="fl" for="f-title">Product Title</label>
+          <input type="text" id="f-title" class="fi" placeholder="e.g. Handmade Blue Cotton Saree" />
+        </div>
+
+        <div>
+          <label class="fl" for="f-cat">Category</label>
+          <input type="text" id="f-cat" class="fi" placeholder="e.g. Clothing, Home Decor, Accessories" />
+        </div>
+
+        <div>
+          <label class="fl" for="f-mat">Material / Description</label>
+          <input type="text" id="f-mat" class="fi" placeholder="e.g. Cotton with hand embroidery" />
+        </div>
+
+        <div style="display:flex;gap:11px;">
+          <div style="flex:1;">
+            <label class="fl" for="f-qty">Quantity (pcs)</label>
+            <input type="number" id="f-qty" class="fi" placeholder="5" min="1" />
+          </div>
+          <div style="flex:1;">
+            <label class="fl" for="f-price">Price per unit (₹)</label>
+            <input type="number" id="f-price" class="fi" placeholder="1500" min="1" />
+          </div>
+        </div>
+
+        <div>
+          <label class="fl" for="f-art">Your Name <span style="color:rgba(148,163,184,0.3);font-weight:400;font-size:9.5px;">(optional)</span></label>
+          <input type="text" id="f-art" class="fi" placeholder="e.g. Lakshmi Devi" />
+        </div>
+
+        <div id="form-err"></div>
+
+        <button id="save-btn" onclick="handleSaveToCatalog()">✅ Confirm &amp; Save to Catalog</button>
+
+      </div>
+    </div>
+
+  </div><!-- END LEFT PANEL -->
+
+  <!-- ==============================================================
+       RIGHT PANEL — BUYER CATALOG
+  ============================================================== -->
+  <div id="panel-right">
+
+    <!-- Catalog Header -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div>
+        <div class="panel-eyebrow" style="color:rgba(99,102,241,0.62);">Live E-Commerce Shelf</div>
+        <div class="panel-title" style="color:#1e293b;">🛍️ Artisan Bazaar</div>
+        <div class="panel-sub" style="color:#64748b;">Authentic handmade products — direct from rural artisans</div>
+      </div>
+      <div class="count-box">
+        <div id="item-count" style="font-size:22px;font-weight:800;color:#5b21b6;">3</div>
+        <div style="font-size:9px;color:#7c3aed;font-weight:700;letter-spacing:0.8px;">ITEMS LIVE</div>
+      </div>
+    </div>
+
+    <!-- New listing banner (shown after save) -->
+    <div id="new-banner">🆕 New listing just added to the top of the shelf!</div>
+
+    <!-- Product Grid -->
+    <div id="catalog-grid"><!-- populated by JS --></div>
+
+  </div><!-- END RIGHT PANEL -->
+
+</div><!-- END MAIN LAYOUT -->
+
+
+<!-- ================================================================
+     JAVASCRIPT SIMULATION ENGINE
+================================================================ -->
+<script>
+  /* ============================================================
+     STATE
+  ============================================================ */
+  let isRecording = false;
+  let pendingTimeouts = [];
+
+  /* ============================================================
+     SIMULATION DATA
+  ============================================================ */
+  const DEFAULT_HINDI = "मेरे पास पांच नीली सूती साड़ियाँ हैं हाथ की कढ़ाई वाली, प्रत्येक पंद्रह सौ रुपये में बेच रही हूँ";
+
+  const AI_DATA = {
+    title:    "Handmade Blue Cotton Saree",
+    category: "Clothing",
+    material: "Cotton with hand embroidery",
+    qty:      "5",
+    price:    "1500",
+    artisan:  "Priya Devi"
+  };
+
+  /* ============================================================
+     SEED CATALOG
+  ============================================================ */
+  let db = [
+    {
+      id:     1,
+      emoji:  "🧵",
+      color:  "#4f46e5",
+      title:  "Handmade Indigo Cotton Saree",
+      cat:    "Clothing",
+      mat:    "Pure cotton with natural indigo dye and traditional zari border work",
+      price:  "1800",
+      art:    "Priya Devi",
+      loc:    "Rajasthan",
+      phone:  "+91 98765 43210"
+    },
+    {
+      id:     2,
+      emoji:  "🏺",
+      color:  "#c2410c",
+      title:  "Traditional Terracotta Clay Water Carafe",
+      cat:    "Home Decor",
+      mat:    "Sun-baked terracotta clay with hand-painted floral motifs in natural pigments",
+      price:  "850",
+      art:    "Kamla Bai",
+      loc:    "Madhya Pradesh",
+      phone:  "+91 87654 32109"
+    },
+    {
+      id:     3,
+      emoji:  "👜",
+      color:  "#15803d",
+      title:  "Embroidered Jute Tote Bag",
+      cat:    "Accessories",
+      mat:    "Eco-friendly jute with traditional mirror-work embroidery and cotton lining",
+      price:  "650",
+      art:    "Savita Kumari",
+      loc:    "West Bengal",
+      phone:  "+91 76543 21098"
+    }
+  ];
+
+  /* ============================================================
+     RENDER CATALOG
+  ============================================================ */
+  function renderCatalog(highlightFirst) {
+    const grid = document.getElementById('catalog-grid');
+    document.getElementById('item-count').textContent = db.length;
+    grid.innerHTML = '';
+    db.forEach((item, idx) => {
+      grid.appendChild(buildCard(item, highlightFirst && idx === 0));
+    });
+  }
+
+  function buildCard(item, isNew) {
+    const card = document.createElement('div');
+    card.className = 'pcard' + (isNew ? ' card-new' : '');
+
+    const priceStr = Number(item.price).toLocaleString('en-IN');
+
+    // Safe attribute encoding
+    const esc = s => (s || '').replace(/&/g,'&amp;').replace(/'/g,'&#39;').replace(/"/g,'&quot;');
+
+    card.innerHTML =
+      '<div class="card-img" style="background:linear-gradient(135deg,' + item.color + '18,' + item.color + '38);">' +
+        '<span style="font-size:38px;">' + item.emoji + '</span>' +
+        '<span class="cat-badge">' + item.cat + '</span>' +
+      '</div>' +
+      '<div class="card-body">' +
+        '<div class="ctitle">' + item.title + '</div>' +
+        '<div class="cmaterial">' + item.mat + '</div>' +
+        '<div class="cmeta">' +
+          '<span>👩‍🎨 ' + (item.art || 'Local Artisan') + '</span>' +
+          '<span style="color:#d1d5db;">·</span>' +
+          '<span>📍 ' + (item.loc || 'India') + '</span>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px;">' +
+          '<span class="price-pill">₹' + priceStr + '</span>' +
+          '<span style="font-size:9.5px;color:#94a3b8;">per piece</span>' +
+        '</div>' +
+        '<button class="call-btn" data-title="' + esc(item.title) + '" data-art="' + esc(item.art || 'Local Artisan') + '" data-phone="' + esc(item.phone || '+91 XXXXX XXXXX') + '">' +
+          '📞 Call &amp; Order Instantly' +
+        '</button>' +
+      '</div>';
+
+    // Attach call handler via event listener (avoids inline escaping pitfalls)
+    card.querySelector('.call-btn').addEventListener('click', function() {
+      handleCallOrder(this.dataset.title, this.dataset.art, this.dataset.phone);
+    });
+
+    return card;
+  }
+
+  /* ============================================================
+     MIC BUTTON
+  ============================================================ */
+  function handleMicClick() {
+    isRecording ? stopAndProcess() : startRecording();
+  }
+
+  function startRecording() {
+    isRecording = true;
+
+    // Activate ripple rings
+    document.getElementById('ring1').classList.add('active');
+    document.getElementById('ring2').classList.add('active');
+    document.getElementById('ring3').classList.add('active');
+
+    // Swap mic icon → stop square
+    const btn = document.getElementById('mic-btn');
+    btn.classList.add('rec');
+    btn.innerHTML =
+      '<svg width="28" height="28" viewBox="0 0 24 24" fill="white">' +
+        '<rect x="6" y="6" width="12" height="12" rx="2.5"/>' +
+      '</svg>';
+
+    setStatus('rec', '🔴 Listening to your voice note...');
+
+    document.getElementById('hindi-out').innerHTML =
+      '<span style="color:rgba(245,158,11,0.5);font-family:Poppins,sans-serif;font-size:11.5px;font-style:italic;">● Recording in progress...</span>';
+    document.getElementById('eng-out').innerHTML =
+      '<span class="ph">AI translation pending...</span>';
+  }
+
+  function stopAndProcess() {
+    isRecording = false;
+    cancelAllTimeouts();
+
+    // Deactivate rings
+    ['ring1','ring2','ring3'].forEach(id => document.getElementById(id).classList.remove('active'));
+
+    // Restore mic icon
+    const btn = document.getElementById('mic-btn');
+    btn.classList.remove('rec');
+    btn.innerHTML =
+      '<svg width="34" height="34" viewBox="0 0 24 24" fill="white">' +
+        '<path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>' +
+        '<path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V20h2v-2.08c3.39-.49 6-3.39 6-6.92h-2z"/>' +
+      '</svg>';
+
+    const labText = document.getElementById('lab-ta').value.trim();
+    const text = labText || DEFAULT_HINDI;
+
+    setStatus('think', '🧠 AI Brain is translating...');
+    clearFormFields();
+
+    const t = setTimeout(() => simulateStream(text), 600);
+    pendingTimeouts.push(t);
+  }
+
+  /* ============================================================
+     SSE STREAM SIMULATION
+  ============================================================ */
+  function simulateStream(hindiText) {
+    const hindiEl = document.getElementById('hindi-out');
+    const engEl   = document.getElementById('eng-out');
+
+    hindiEl.innerHTML = '';
+    engEl.innerHTML   = '';
+
+    /* — 1. Hindi: character by character — */
+    const CHAR_MS = 30;
+    let ci = 0;
+
+    (function typeHindi() {
+      if (ci < hindiText.length) {
+        hindiEl.textContent += hindiText[ci++];
+        const t = setTimeout(typeHindi, CHAR_MS);
+        pendingTimeouts.push(t);
+      }
+    })();
+
+    const hindiTotalMs = hindiText.length * CHAR_MS;
+
+    /* — 2. English summary lines into right lang-card — */
+    const engLines = [
+      { lbl: '📌 Title:',    val: AI_DATA.title,                                         delay: 360  },
+      { lbl: '🏷️ Category:', val: AI_DATA.category,                                      delay: 840  },
+      { lbl: '🧶 Material:', val: AI_DATA.material,                                       delay: 1280 },
+      { lbl: '📦 Qty:',      val: AI_DATA.qty + ' pieces',                               delay: 1740 },
+      { lbl: '💰 Price:',    val: '₹' + Number(AI_DATA.price).toLocaleString('en-IN') + ' per piece', delay: 2160 }
+    ];
+
+    engLines.forEach(function(line) {
+      const t = setTimeout(function() {
+        typeToDiv(engEl, line.lbl, line.val, 22);
+      }, line.delay);
+      pendingTimeouts.push(t);
+    });
+
+    /* — 3. Form field typewriter fill — */
+    const fills = [
+      { id: 'f-title', val: AI_DATA.title,    delay: 460  },
+      { id: 'f-cat',   val: AI_DATA.category, delay: 920  },
+      { id: 'f-mat',   val: AI_DATA.material,  delay: 1360 },
+      { id: 'f-qty',   val: AI_DATA.qty,       delay: 1800 },
+      { id: 'f-price', val: AI_DATA.price,     delay: 2220 },
+      { id: 'f-art',   val: AI_DATA.artisan,   delay: 2600 }
+    ];
+
+    fills.forEach(function(f) {
+      const t = setTimeout(function() {
+        typeToInput(document.getElementById(f.id), f.val, 26);
+      }, f.delay);
+      pendingTimeouts.push(t);
+    });
+
+    /* — 4. Success status after streams finish — */
+    const doneAt = Math.max(hindiTotalMs, 3200) + 420;
+    const st = setTimeout(function() {
+      setStatus('ok', '✨ Verified! Edit the fields if needed, then save to catalog.');
+    }, doneAt);
+    pendingTimeouts.push(st);
+  }
+
+  /* Append a typewriter line to a div */
+  function typeToDiv(container, label, value, ms) {
+    const row  = document.createElement('div');
+    row.style.cssText = 'margin-bottom:5px;font-size:11px;line-height:1.65;';
+
+    const lspan = document.createElement('span');
+    lspan.style.cssText = 'color:rgba(245,158,11,0.8);font-weight:700;font-size:9.5px;margin-right:4px;';
+    lspan.textContent = label;
+
+    const vspan = document.createElement('span');
+    vspan.style.color = '#dde8f4';
+
+    row.appendChild(lspan);
+    row.appendChild(vspan);
+    container.appendChild(row);
+
+    let i = 0;
+    (function next() {
+      if (i < value.length) {
+        vspan.textContent += value[i++];
+        const t = setTimeout(next, ms);
+        pendingTimeouts.push(t);
+      }
+    })();
+  }
+
+  /* Typewriter-fill a form input */
+  function typeToInput(el, value, ms) {
+    if (!el) return;
+    el.value = '';
+    let i = 0;
+    (function next() {
+      if (i < value.length) {
+        el.value += value[i++];
+        const t = setTimeout(next, ms);
+        pendingTimeouts.push(t);
+      }
+    })();
+  }
+
+  /* ============================================================
+     SAVE TO CATALOG
+  ============================================================ */
+  function handleSaveToCatalog() {
+    const title  = document.getElementById('f-title').value.trim();
+    const cat    = document.getElementById('f-cat').value.trim();
+    const mat    = document.getElementById('f-mat').value.trim();
+    const qty    = document.getElementById('f-qty').value.trim();
+    const price  = document.getElementById('f-price').value.trim();
+    const artisan = document.getElementById('f-art').value.trim();
+
+    /* Validate */
+    const errEl  = document.getElementById('form-err');
+    const errs   = [];
+    if (!title)                             errs.push('Product Title is required.');
+    if (!cat)                               errs.push('Category is required.');
+    if (!mat)                               errs.push('Material description is required.');
+    if (!price || isNaN(+price) || +price < 1) errs.push('A valid Price (₹) is required.');
+
+    if (errs.length) {
+      errEl.style.display = 'block';
+      errEl.textContent   = '⚠️ ' + errs.join('  ');
+      return;
+    }
+    errEl.style.display = 'none';
+
+    /* Map category → emoji & color */
+    const catMap = {
+      'clothing':   { emoji: '👗', color: '#7c3aed' },
+      'textile':    { emoji: '🧵', color: '#4338ca' },
+      'home decor': { emoji: '🏺', color: '#c2410c' },
+      'accessories':{ emoji: '👜', color: '#15803d' },
+      'jewelry':    { emoji: '💍', color: '#b45309' },
+      'art':        { emoji: '🎨', color: '#be185d' },
+      'pottery':    { emoji: '🫙', color: '#92400e' },
+      'food':       { emoji: '🥘', color: '#d97706' }
+    };
+
+    let style = { emoji: '🎁', color: '#0891b2' };
+    const catLow = cat.toLowerCase();
+    for (const k in catMap) {
+      if (catLow.includes(k)) { style = catMap[k]; break; }
+    }
+
+    const newItem = {
+      id:    Date.now(),
+      emoji: style.emoji,
+      color: style.color,
+      title, cat, mat,
+      price,
+      art:   artisan || 'Local Artisan',
+      loc:   'India',
+      phone: '+91 XXXXX XXXXX'
+    };
+
+    db.unshift(newItem);
+    renderCatalog(true);
+
+    /* Reset studio */
+    cancelAllTimeouts();
+    clearFormFields();
+    document.getElementById('lab-ta').value = '';
+    document.getElementById('hindi-out').innerHTML =
+      '<span class="ph" style="font-family:Poppins,sans-serif;">Awaiting next voice input...</span>';
+    document.getElementById('eng-out').innerHTML =
+      '<span class="ph">Ready for next listing session...</span>';
+    setStatus('idle', '🎙️ Tap the mic to start voice simulation');
+
+    /* Reveal "new listing" banner on right panel */
+    const banner = document.getElementById('new-banner');
+    banner.style.display = 'block';
+    setTimeout(() => { banner.style.display = 'none'; }, 5500);
+
+    showToast('🎉 Product listed! Now live on Artisan Bazaar ↗');
+    document.getElementById('panel-right').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ============================================================
+     CALL ORDER HANDLER
+  ============================================================ */
+  function handleCallOrder(title, artisan, phone) {
+    alert(
+      '📞  INITIATING CALL SEQUENCE\n' +
+      '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n' +
+      'Product  :  ' + title + '\n' +
+      'Artisan  :  ' + artisan + '\n' +
+      'Contact  :  ' + phone + '\n' +
+      '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n' +
+      'Udyami Voice AI is now automatically connecting you to this artisan to confirm your order.\n\n' +
+      'In production this triggers an automated IVR phone call + a WhatsApp Business API message to the artisan\'s registered number. No internet or smartphone is required on the artisan\'s side.'
+    );
+  }
+
+  /* ============================================================
+     UTILITIES
+  ============================================================ */
+  function setStatus(type, msg) {
+    const el = document.getElementById('status-alert');
+    el.className   = type;   /* maps to CSS: .idle / .rec / .think / .ok */
+    el.textContent = msg;
+  }
+
+  function clearFormFields() {
+    ['f-title','f-cat','f-mat','f-qty','f-price','f-art'].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const e = document.getElementById('form-err');
+    if (e) e.style.display = 'none';
+  }
+
+  function cancelAllTimeouts() {
+    pendingTimeouts.forEach(clearTimeout);
+    pendingTimeouts = [];
+  }
+
+  function showToast(msg) {
+    const old = document.getElementById('toast');
+    if (old) old.remove();
+    const t = document.createElement('div');
+    t.id = 'toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function() {
+      t.style.transition = 'opacity 0.4s';
+      t.style.opacity    = '0';
+      setTimeout(() => t.remove(), 420);
+    }, 3400);
+  }
+
+  /* ============================================================
+     BOOT
+  ============================================================ */
+  document.addEventListener('DOMContentLoaded', function() { renderCatalog(false); });
+</script>
+
+</body>
+</html>

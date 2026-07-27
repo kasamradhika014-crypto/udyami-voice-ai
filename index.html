@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Udyami Voice AI — Artisan Digital Storefront Bridge</title>
+
+  <!--
+    Google Fonts: Poppins for the entire UI system (English);
+    Noto Sans Devanagari for correct Hindi/regional script rendering.
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!--
+    Tailwind CSS CDN — provides the base utility layer.
+    Custom design tokens, component styles, and all animation
+    keyframes are defined separately in style.css below.
+  -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Project-specific styles and animation keyframes -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ================================================================
+       APP HEADER
+       Sticky brand bar spanning the full viewport width.
+       Contains the Udyami logo, live API status pill, and
+       the language pipeline indicator badge.
+  ================================================================ -->
+  <header id="app-header">
+    <div class="header-left">
+      <div class="logo-chip">🎙️</div>
+      <div class="logo-text-block">
+        <div class="logo-name">Udyami Voice AI</div>
+        <div class="logo-tag">Artisan Digital Storefront Bridge</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-pill">
+        <div class="live-dot" id="api-status-dot"></div>
+        <span id="api-status-text">Connecting to API...</span>
+      </div>
+      <div class="lang-indicator">🇮🇳 Hindi → English AI</div>
+    </div>
+  </header>
+
+
+  <!-- ================================================================
+       MAIN LAYOUT
+       A full-height flex container that divides the viewport into
+       two equal vertical panels on desktop and stacks them on mobile.
+  ================================================================ -->
+  <main id="main-layout">
+
+
+    <!-- ============================================================
+         LEFT PANEL — ARTISAN STUDIO (Private Production Suite)
+         Contains the voice recording interface, dual-language
+         streaming validation cards, and the edit-and-approve form.
+    ============================================================ -->
+    <section id="panel-left">
+
+      <!-- Panel heading block -->
+      <div class="panel-header">
+        <div class="panel-eyebrow left-eyebrow">Private Production Suite</div>
+        <h2 class="panel-title left-title">🎙️ Artisan Studio</h2>
+        <p class="panel-sub left-sub">
+          Record your voice or type your product details to create an instant listing
+        </p>
+      </div>
+
+
+      <!-- — VOICE INPUT CARD — -->
+      <div class="art-card" id="voice-card">
+        <div class="art-eyebrow">Voice Input</div>
+
+        <!-- Microphone button centred inside its ripple-ring wrapper -->
+        <div class="mic-zone">
+          <div id="mic-wrapper">
+            <div class="pulse-ring r1" id="ring1"></div>
+            <div class="pulse-ring r2" id="ring2"></div>
+            <div class="pulse-ring r3" id="ring3"></div>
+            <button
+              id="mic-btn"
+              type="button"
+              title="Click to start recording simulation. Click again to stop and send to AI."
+            >
+              <!-- Mic SVG icon — swapped for a Stop square during recording -->
+              <svg
+                id="mic-icon"
+                viewBox="0 0 24 24"
+                fill="white"
+                width="34"
+                height="34"
+                aria-hidden="true"
+              >
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V20h2v-2.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Non-verbal state text alert — class changes drive CSS colour transitions -->
+          <div id="status-alert" class="idle" role="status" aria-live="polite">
+            🎙️ Tap the mic to start voice simulation
+          </div>
+        </div>
+
+        <!-- Lab demo input textarea -->
+        <div class="lab-input-wrapper">
+          <label class="lab-label" for="lab-ta">
+            <span>🖥️</span>
+            <span class="lab-label-main">College Lab Demo Input</span>
+            <span class="lab-label-sub">
+              — paste regional speech text, or leave empty for the built-in Hindi default
+            </span>
+          </label>
+          <textarea
+            id="lab-ta"
+            class="lab-ta"
+            placeholder="मेरे पास पांच नीली सूती साड़ियाँ हैं हाथ की कढ़ाई वाली, प्रत्येक पंद्रह सौ रुपये में बेच रही हूँ"
+            rows="3"
+            aria-label="Regional language input for lab demonstration"
+          ></textarea>
+        </div>
+      </div>
+      <!-- END voice-card -->
+
+
+      <!-- — DUAL-LANGUAGE VALIDATION CARD — -->
+      <div class="art-card" id="dual-lang-card">
+        <div class="art-eyebrow">Dual-Language Validation Stream</div>
+        <div class="dual-lang-row">
+
+          <!-- Left card: Raw regional text streaming in character by character -->
+          <div class="lang-card" id="lang-card-native">
+            <div class="lang-label native-label">🇮🇳 Regional Input</div>
+            <div
+              class="lang-content"
+              id="hindi-out"
+              style="font-family:'Noto Sans Devanagari','Poppins',sans-serif;"
+              aria-live="polite"
+            >
+              <span class="ph">Awaiting voice input...</span>
+            </div>
+          </div>
+
+          <!-- Right card: AI-generated English translation tokens streaming in -->
+          <div class="lang-card" id="lang-card-eng">
+            <div class="lang-label eng-label">🤖 AI Translation</div>
+            <div class="lang-content" id="eng-out" aria-live="polite">
+              <span class="ph">Translation will stream here...</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <!-- END dual-lang-card -->
+
+
+      <!-- — EDIT AND APPROVE FORM — -->
+      <div class="art-card" id="form-card">
+        <div class="art-eyebrow">Edit &amp; Approve Listing</div>
+
+        <div class="form-stack">
+
+          <!-- Product Title -->
+          <div class="form-group">
+            <label class="fl" for="f-title">Product Title</label>
+            <input
+              type="text"
+              id="f-title"
+              class="fi"
+              placeholder="e.g. Handmade Blue Cotton Saree"
+              autocomplete="off"
+            />
+          </div>
+
+          <!-- Category -->
+          <div class="form-group">
+            <label class="fl" for="f-cat">Category</label>
+            <input
+              type="text"
+              id="f-cat"
+              class="fi"
+              placeholder="e.g. Clothing, Home Decor, Accessories, Jewelry"
+              autocomplete="off"
+            />
+          </div>
+
+          <!-- Material / Description -->
+          <div class="form-group">
+            <label class="fl" for="f-mat">Material / Description</label>
+            <input
+              type="text"
+              id="f-mat"
+              class="fi"
+              placeholder="e.g. Cotton with hand embroidery"
+              autocomplete="off"
+            />
+          </div>
+
+          <!-- Quantity and Price side by side -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="fl" for="f-qty">Quantity (pcs)</label>
+              <input
+                type="number"
+                id="f-qty"
+                class="fi"
+                placeholder="5"
+                min="1"
+              />
+            </div>
+            <div class="form-group">
+              <label class="fl" for="f-price">Price per unit (₹)</label>
+              <input
+                type="number"
+                id="f-price"
+                class="fi"
+                placeholder="1500"
+                min="1"
+              />
+            </div>
+          </div>
+
+          <!-- Artisan Name (optional) -->
+          <div class="form-group">
+            <label class="fl" for="f-art">
+              Artisan Name
+              <span class="fl-opt">(optional)</span>
+            </label>
+            <input
+              type="text"
+              id="f-art"
+              class="fi"
+              placeholder="e.g. Lakshmi Devi"
+              autocomplete="off"
+            />
+          </div>
+
+          <!-- Inline validation error display -->
+          <div id="form-err" class="form-err" role="alert" aria-live="assertive"></div>
+
+          <!-- Confirm and save action button -->
+          <button id="save-btn" type="button">
+            ✅ Confirm &amp; Save to Catalog
+          </button>
+
+        </div>
+      </div>
+      <!-- END form-card -->
+
+    </section>
+    <!-- END LEFT PANEL -->
+
+
+    <!-- ============================================================
+         RIGHT PANEL — BUYER CATALOG (Live E-Commerce Shelf)
+         Dynamically renders product cards fetched from the SQLite
+         database via GET /api/products on page load, and receives
+         new cards prepended instantly after each save action.
+    ============================================================ -->
+    <section id="panel-right">
+
+      <!-- Catalog header with live item counter -->
+      <div class="catalog-header-row">
+        <div class="panel-header">
+          <div class="panel-eyebrow right-eyebrow">Live E-Commerce Shelf</div>
+          <h2 class="panel-title right-title">🛍️ Artisan Bazaar</h2>
+          <p class="panel-sub right-sub">
+            Authentic handmade products — direct from rural artisans
+          </p>
+        </div>
+        <div class="count-box">
+          <div id="item-count" class="count-num">0</div>
+          <div class="count-label">ITEMS LIVE</div>
+        </div>
+      </div>
+
+      <!-- Flash banner that appears when a new product is published -->
+      <div id="new-banner" class="new-banner" role="status">
+        🆕 New listing just published to the Artisan Bazaar!
+      </div>
+
+      <!-- Spinner shown while catalog loads from the database -->
+      <div id="catalog-loading" class="catalog-loading">
+        <div class="loading-spinner"></div>
+        <span>Loading catalog from database...</span>
+      </div>
+
+      <!-- Two-column product card grid — populated dynamically by script.js -->
+      <div id="catalog-grid"></div>
+
+    </section>
+    <!-- END RIGHT PANEL -->
+
+
+  </main>
+  <!-- END MAIN LAYOUT -->
+
+
+  <!-- ================================================================
+       CALL ORDER MODAL
+       A custom overlay dialog triggered when the buyer presses
+       "📞 Call & Order Instantly" on any product card.
+       Displays artisan contact info and provides a tel: action link.
+  ================================================================ -->
+  <div
+    id="call-modal"
+    class="modal-overlay hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-heading"
+  >
+    <div class="modal-card">
+
+      <div class="modal-icon" aria-hidden="true">📞</div>
+
+      <h3 class="modal-heading" id="modal-heading">
+        Connecting You to the Artisan
+      </h3>
+
+      <div class="modal-divider"></div>
+
+      <div class="modal-info-row">
+        <span class="modal-info-label">Product</span>
+        <span class="modal-info-value" id="modal-product">—</span>
+      </div>
+      <div class="modal-info-row">
+        <span class="modal-info-label">Artisan</span>
+        <span class="modal-info-value" id="modal-artisan">—</span>
+      </div>
+      <div class="modal-info-row">
+        <span class="modal-info-label">Contact</span>
+        <span class="modal-info-value" id="modal-phone">—</span>
+      </div>
+
+      <div class="modal-divider"></div>
+
+      <p class="modal-body-text">
+        Udyami Voice AI is now initiating a direct call sequence to this artisan.
+        In production, this triggers an automated IVR phone call and a WhatsApp
+        Business API message sent directly to the artisan's registered number —
+        no internet or smartphone required on the artisan's side.
+      </p>
+
+      <div class="modal-actions">
+        <a id="modal-tel-link" href="tel:+910000000000" class="modal-call-btn">
+          📱 Tap to Call Now
+        </a>
+        <button
+          type="button"
+          class="modal-close-btn"
+          id="modal-close-btn"
+        >
+          Close
+        </button>
+      </div>
+
+    </div>
+  </div>
+  <!-- END CALL MODAL -->
+
+
+  <!-- Client-side async logic, SSE stream handler, catalog rendering -->
+  <script src="script.js"></script>
+
+</body>
+</html>
