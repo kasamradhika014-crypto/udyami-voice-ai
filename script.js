@@ -32,7 +32,7 @@
 /* ============================================================
    API ENDPOINT CONSTANTS
 ============================================================ */
-const API_BASE       = 'http://localhost:8000';
+const API_BASE       = "";
 const EP_HEALTH      = API_BASE + '/health';
 const EP_AUDIO       = API_BASE + '/api/process-audio';
 const EP_PRODUCTS_R  = API_BASE + '/api/products';
